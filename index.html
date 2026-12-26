@@ -14,7 +14,8 @@
       <div class="brand"><span class="brand-icon">✦</span><div><b>CHURCH MEDIA</b><small>Worship workspace</small></div></div>
       <nav>
         <button class="nav active" data-page="library">♫ <span>Telugu Song Library</span></button>
-        <button class="nav" data-page="presentation">▣ <span>Live Presentation</span></button>
+        <button class="nav" data-page="bible">▤ <span>Bible Manager</span></button>
+      <button class="nav" data-page="presentation">▣ <span>Live Presentation</span></button>
         <button class="nav" data-page="about">⚙ <span>About this project</span></button>
       </nav>
       <div class="side-note">A simple home for church media teams.</div>
@@ -37,12 +38,27 @@
         <div id="song-list" class="song-list"></div>
         <div id="empty" class="empty"><div>♫</div><h3>Your library starts here</h3><p>Add a song you have permission to share. It will be saved on this device.</p><button class="primary" id="empty-add">Add your first song</button></div>
       </section>
+
+      <section id="bible-page" class="page hidden">
+        <div class="hero bible-hero"><div><p class="eyebrow light">WORD OF GOD</p><h2>Read. Search.<br>Present Scripture.</h2><p>Choose a Bible version, book and chapter.</p></div><div class="music-mark">✝</div></div>
+        <div class="bible-toolbar">
+          <label>Translation<select id="bible-version"><option value="KJV">English — King James Version (KJV)</option><option value="TEL">Telugu Bible — authorised text to be added</option></select></label>
+          <label>Book<select id="bible-book"></select></label>
+          <label>Chapter<select id="bible-chapter"></select></label>
+        </div>
+        <label class="search bible-search">⌕ <input id="bible-search" placeholder="Search loaded verses by reference or words…"></label>
+        <div class="bible-notice" id="bible-notice"><b>Telugu Bible:</b> Reader ready; an authorised Telugu translation file is needed to display Telugu verse text.</div>
+        <div class="section-heading"><div><h3 id="bible-heading">John 3</h3><p id="bible-subheading">Choose a book and chapter.</p></div><span class="tag">BIBLE READER</span></div>
+        <div id="bible-verses" class="bible-verses"></div>
+        <div class="bible-actions"><button class="secondary" id="bible-prev">← Previous chapter</button><button class="primary" id="bible-present">Present selected verses</button><button class="secondary" id="bible-next">Next chapter →</button></div>
+        <p class="bible-footnote">Prototype note: a few sample KJV verses are included for testing. Full KJV and Telugu Bible text will be added from suitable authorised sources.</p>
+      </section>
       <section id="presentation-page" class="page hidden">
         <div class="section-heading"><div><h3>Presentation preview</h3><p>Choose a song from your library to preview its lyrics as slides.</p></div></div>
         <div class="slide-preview"><p class="eyebrow light">CHURCH MEDIA</p><div id="slide-text">Select a song from the library to begin.</div><div class="slide-controls"><button id="prev-slide">← Previous</button><span id="slide-number">0 / 0</span><button id="next-slide">Next →</button></div></div>
         <button class="secondary" id="back-library">Back to song library</button>
       </section>
-      <section id="about-page" class="page hidden"><div class="info-card"><h3>Welcome to Church Media</h3><p>This is the first local prototype. Songs are stored in this browser on this device. This version does not yet include accounts, cloud sharing, multi-screen control or OBS integration.</p><p><b>Copyright reminder:</b> Only add lyrics you wrote, are allowed to share, or have permission/licensing to publish.</p></div></section>
+      <section id="about-page" class="page hidden"><div class="info-card"><h3>Welcome to Church Media</h3><p>This is an early local prototype. Songs are stored in this browser on this device. The Bible Manager includes sample KJV passages only; full Bible texts, accounts, cloud sharing, multi-screen control and OBS integration are still under development.</p><p><b>Copyright reminder:</b> Only add lyrics you wrote, are allowed to share, or have permission/licensing to publish.</p></div></section>
       <footer>Church Media · Early prototype · Built for Telugu churches</footer>
     </main>
   </div>
