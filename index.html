@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#111827">
+  <title>Church Media</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand"><span class="brand-icon">✦</span><div><b>CHURCH MEDIA</b><small>Worship workspace</small></div></div>
+      <nav>
+        <button class="nav active" data-page="library">♫ <span>Telugu Song Library</span></button>
+        <button class="nav" data-page="presentation">▣ <span>Live Presentation</span></button>
+        <button class="nav" data-page="about">⚙ <span>About this project</span></button>
+      </nav>
+      <div class="side-note">A simple home for church media teams.</div>
+    </aside>
+    <main>
+      <header><div><p class="eyebrow">CHURCH MEDIA / SONGS</p><h1 id="page-title">Telugu Song Library</h1></div><span class="status">● Local demo</span></header>
+      <section id="library-page" class="page">
+        <div class="hero"><div><p class="eyebrow light">TELUGU CHRISTIAN SONGS</p><h2>Find a song.<br>Prepare worship.</h2><p>Search your saved songs by title, first line or lyrics.</p></div><div class="music-mark">♫</div></div>
+        <div class="toolbar"><label class="search">⌕ <input id="search" placeholder="Search Telugu title, first line or lyrics…"></label><button class="primary" id="add-open">＋ Add song</button></div>
+        <div class="filters" id="filters">
+          <button class="chip selected" data-category="All">All songs</button>
+          <button class="chip" data-category="Worship">Worship</button>
+          <button class="chip" data-category="Praise">Praise</button>
+          <button class="chip" data-category="Old Hymns">Old hymns</button>
+          <button class="chip" data-category="Gospel">Gospel</button>
+          <button class="chip" data-category="Christmas">Christmas</button>
+          <button class="chip" data-category="Easter">Easter</button>
+        </div>
+        <div class="section-heading"><div><h3>Your song collection</h3><p id="song-count">0 songs saved on this device</p></div><span class="tag">OFFLINE-READY DEMO</span></div>
+        <div id="song-list" class="song-list"></div>
+        <div id="empty" class="empty"><div>♫</div><h3>Your library starts here</h3><p>Add a song you have permission to share. It will be saved on this device.</p><button class="primary" id="empty-add">Add your first song</button></div>
+      </section>
+      <section id="presentation-page" class="page hidden">
+        <div class="section-heading"><div><h3>Presentation preview</h3><p>Choose a song from your library to preview its lyrics as slides.</p></div></div>
+        <div class="slide-preview"><p class="eyebrow light">CHURCH MEDIA</p><div id="slide-text">Select a song from the library to begin.</div><div class="slide-controls"><button id="prev-slide">← Previous</button><span id="slide-number">0 / 0</span><button id="next-slide">Next →</button></div></div>
+        <button class="secondary" id="back-library">Back to song library</button>
+      </section>
+      <section id="about-page" class="page hidden"><div class="info-card"><h3>Welcome to Church Media</h3><p>This is the first local prototype. Songs are stored in this browser on this device. This version does not yet include accounts, cloud sharing, multi-screen control or OBS integration.</p><p><b>Copyright reminder:</b> Only add lyrics you wrote, are allowed to share, or have permission/licensing to publish.</p></div></section>
+      <footer>Church Media · Early prototype · Built for Telugu churches</footer>
+    </main>
+  </div>
+  <dialog id="song-dialog">
+    <form method="dialog" id="song-form">
+      <div class="dialog-head"><div><p class="eyebrow">COMMUNITY SONG ENTRY</p><h2>Add a song</h2></div><button class="close" value="cancel" aria-label="Close">×</button></div>
+      <label>Song title (Telugu or English)<input id="title" required placeholder="పాట పేరు"></label>
+      <label>First line<input id="firstline" placeholder="పాట మొదటి పంక్తి"></label>
+      <label>Category<select id="category"><option>Worship</option><option>Praise</option><option>Old Hymns</option><option>Gospel</option><option>Christmas</option><option>Easter</option><option>Prayer</option></select></label>
+      <label>Lyrics<textarea id="lyrics" rows="7" required placeholder="Paste lyrics you have permission to share…"></textarea></label>
+      <label class="permission"><input type="checkbox" id="rights" required> I wrote these lyrics or have permission to store and share them.</label>
+      <div class="dialog-actions"><button class="secondary" value="cancel">Cancel</button><button class="primary" id="save-song" value="default">Save song</button></div>
+    </form>
+  </dialog>
+  <script src="app.js"></script>
+</body>
+</html>
