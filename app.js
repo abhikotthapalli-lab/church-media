@@ -1,6 +1,9 @@
 const $=s=>document.querySelector(s);
 let songs=JSON.parse(localStorage.getItem('cm_songs')||'[]'),category='All',currentSlides=[],slideIndex=0;
 let presentationReturnPage='library';
+const DEFAULT_SETTINGS={mainFont:34,refFont:16,refColor:'#ffffff',refPosition:'top-center',obsFont:22,obsBg:'solid',obsColor:'#111827',obsPosition:'bottom-center'};
+let cmSettings={...DEFAULT_SETTINGS,...JSON.parse(localStorage.getItem('cm_settings')||'{}')};
+const displayMode=new URLSearchParams(location.search).get('display');
 const save=()=>localStorage.setItem('cm_songs',JSON.stringify(songs));
 function esc(v){return String(v||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function render(){
@@ -16,7 +19,11 @@ $('#add-open').onclick=openDialog;$('#empty-add').onclick=openDialog;$('#search'
 $('#filters').onclick=e=>{const b=e.target.closest('[data-category]');if(!b)return;category=b.dataset.category;document.querySelectorAll('.chip').forEach(x=>x.classList.toggle('selected',x===b));render()};
 $('#song-form').onsubmit=e=>{if(e.submitter?.value==='cancel')return;e.preventDefault();const song={id:Date.now(),title:$('#title').value.trim(),firstline:$('#firstline').value.trim(),category:$('#category').value,lyrics:$('#lyrics').value.trim()};songs.unshift(song);save();$('#song-form').reset();$('#song-dialog').close();render()};
 $('#song-list').onclick=e=>{const p=e.target.closest('[data-play]'),d=e.target.closest('[data-delete]');if(p){const s=songs.find(x=>x.id===Number(p.dataset.play));currentSlides=s.lyrics.split(/\n\s*\n/).filter(Boolean);slideIndex=0;presentationReturnPage='library';showSlide();showPage('presentation')}if(d){songs=songs.filter(x=>x.id!==Number(d.dataset.delete));save();render()}};
-function showSlide(){$('#slide-text').textContent=currentSlides[slideIndex]||'Select a song or Bible verse to begin.';$('#slide-number').textContent=currentSlides.length?`${slideIndex+1} / ${currentSlides.length}`:'0 / 0'}
+function showSlide(){
+ const value=currentSlides[slideIndex]||'Select a song or Bible verse to begin.';
+ $('#slide-text').textContent=value;$('#slide-number').textContent=currentSlides.length?`${slideIndex+1} / ${currentSlides.length}`:'0 / 0';
+ localStorage.setItem('cm_live_state',JSON.stringify({text:value,index:slideIndex,total:currentSlides.length,kind:presentationReturnPage==='bible'?'bible':'song',updated:Date.now()}));
+}
 $('#prev-slide').onclick=()=>{slideIndex=Math.max(0,slideIndex-1);showSlide()};
 $('#next-slide').onclick=()=>{slideIndex=Math.min(currentSlides.length-1,slideIndex+1);showSlide()};
 function showPage(p){
@@ -24,7 +31,7 @@ function showPage(p){
  const page=$(`#${p}-page`);if(!page)return;
  page.classList.remove('hidden');
  document.querySelectorAll('.nav').forEach(x=>x.classList.toggle('active',x.dataset.page===p));
- const labels={library:['Telugu Song Library','CHURCH MEDIA / SONGS'],bible:['Bible Manager','CHURCH MEDIA / BIBLE'],presentation:['Live Presentation','CHURCH MEDIA / PRESENTATION'],about:['About this project','CHURCH MEDIA / ABOUT']};
+ const labels={library:['Telugu Song Library','CHURCH MEDIA / SONGS'],bible:['Bible Manager','CHURCH MEDIA / BIBLE'],presentation:['Live Presentation','CHURCH MEDIA / PRESENTATION'],settings:['Settings','CHURCH MEDIA / SETTINGS'],about:['About this project','CHURCH MEDIA / ABOUT']};
  const item=labels[p]||labels.library;
  $('#page-title').textContent=item[0];$('#page-breadcrumb').textContent=item[1];
 }
@@ -118,3 +125,59 @@ $('#bible-present').onclick=()=>{
 };
 initBible();
 if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./service-worker.js').catch(()=>{}));
+
+
+// Central settings, saved locally on this device.
+function saveSettings(){localStorage.setItem('cm_settings',JSON.stringify(cmSettings));applySettingsToControls();localStorage.setItem('cm_settings_updated',String(Date.now()));}
+function applySettingsToControls(){
+ const map={'main-font':['mainFont','px'],'ref-font':['refFont','px'],'ref-color':['refColor',''],'ref-position':['refPosition',''],'obs-font':['obsFont','px'],'obs-bg':['obsBg',''],'obs-color':['obsColor',''],'obs-position':['obsPosition','']};
+ Object.entries(map).forEach(([id,[key,suffix]])=>{const el=document.getElementById(id);if(el){el.value=cmSettings[key];const out=document.getElementById(id+'-value');if(out)out.textContent=cmSettings[key]+suffix;}});
+}
+function initSettings(){
+ applySettingsToControls();
+ const map={'main-font':'mainFont','ref-font':'refFont','ref-color':'refColor','ref-position':'refPosition','obs-font':'obsFont','obs-bg':'obsBg','obs-color':'obsColor','obs-position':'obsPosition'};
+ Object.entries(map).forEach(([id,key])=>{const el=document.getElementById(id);if(!el)return;el.addEventListener('input',()=>{cmSettings[key]=el.type==='range'?Number(el.value):el.value;saveSettings();});el.addEventListener('change',()=>{cmSettings[key]=el.type==='range'?Number(el.value):el.value;saveSettings();});});
+ $('#reset-settings').onclick=()=>{cmSettings={...DEFAULT_SETTINGS};saveSettings();};
+}
+initSettings();
+$('#open-projector').onclick=()=>window.open(location.pathname+'?display=projector','cm_projector','popup=yes,width=1280,height=720');
+$('#open-obs').onclick=()=>window.open(location.pathname+'?display=obs','cm_obs','popup=yes,width=1280,height=720');
+
+// Output-only windows: projector mirrors song/Bible slides; OBS uses full lyrics for songs
+// and a compact, content-sized lower third for Bible verses.
+function renderOutput(state){
+ const root=document.getElementById('output-root');if(!root)return;
+ const settings={...DEFAULT_SETTINGS,...JSON.parse(localStorage.getItem('cm_settings')||'{}')};
+ const text=state?.text||'Waiting for presentation…',kind=state?.kind||'song';
+ const isBible=kind==='bible';
+ let ref='',body=text;
+ if(isBible){const cut=text.indexOf('\\n');if(cut>=0){ref=text.slice(0,cut);body=text.slice(cut+1);}}
+ root.className='output-root '+(displayMode==='obs'?'obs-output':'projector-output');
+ if(displayMode==='obs'&&isBible){
+   const box=document.createElement('div');box.className='obs-lower-third bg-'+settings.obsBg;
+   box.style.backgroundColor=settings.obsBg==='transparent'?'transparent':settings.obsColor;
+   box.style.fontSize=settings.obsFont+'px';box.style.color='#fff';
+   const r=document.createElement('div');r.className='obs-reference';r.textContent=ref;r.style.color=settings.refColor;r.style.fontSize=settings.refFont+'px';
+   const v=document.createElement('div');v.className='obs-verse';v.textContent=body;
+   box.append(r,v);root.replaceChildren(box);makeDraggable(box);
+ }else{
+   const wrap=document.createElement('div');wrap.className='full-slide';
+   if(isBible&&ref){const r=document.createElement('div');r.className='full-reference '+settings.refPosition;r.textContent=ref;r.style.color=settings.refColor;r.style.fontSize=settings.refFont+'px';wrap.append(r);}
+   const v=document.createElement('div');v.className='full-verse';v.textContent=body;v.style.fontSize=settings.mainFont+'px';wrap.append(v);root.replaceChildren(wrap);
+ }
+}
+function makeDraggable(el){
+ let active=false,startX=0,startY=0,left=0,top=0;
+ el.addEventListener('pointerdown',e=>{active=true;const r=el.getBoundingClientRect();startX=e.clientX;startY=e.clientY;left=r.left;top=r.top;el.setPointerCapture(e.pointerId);});
+ el.addEventListener('pointermove',e=>{if(!active)return;el.style.left=Math.max(0,left+e.clientX-startX)+'px';el.style.top=Math.max(0,top+e.clientY-startY)+'px';el.style.bottom='auto';el.style.transform='none';});
+ el.addEventListener('pointerup',()=>active=false);
+}
+if(displayMode){
+ document.body.style.background='transparent';
+ document.body.innerHTML='<div id="output-root" class="output-root"><div class="waiting">Church Media · Waiting for presentation…</div></div>';
+ document.title=displayMode==='obs'?'Church Media — OBS Output':'Church Media — Projector';
+ renderOutput(JSON.parse(localStorage.getItem('cm_live_state')||'null'));
+ window.addEventListener('storage',e=>{if(['cm_live_state','cm_settings','cm_settings_updated'].includes(e.key))renderOutput(JSON.parse(localStorage.getItem('cm_live_state')||'null'));});
+}else{
+ if(!localStorage.getItem('cm_live_state'))localStorage.setItem('cm_live_state',JSON.stringify({text:'Select a song or Bible verse to begin.',kind:'song'}));
+}

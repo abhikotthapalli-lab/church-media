@@ -16,7 +16,8 @@
         <button class="nav active" data-page="library">♫ <span>Telugu Song Library</span></button>
         <button class="nav" data-page="bible">▤ <span>Bible Manager</span></button>
       <button class="nav" data-page="presentation">▣ <span>Live Presentation</span></button>
-        <button class="nav" data-page="about">⚙ <span>About this project</span></button>
+        <button class="nav" data-page="settings">⚙ <span>Settings</span></button>
+        <button class="nav" data-page="about">ⓘ <span>About this project</span></button>
       </nav>
       <div class="side-note">A simple home for church media teams.</div>
     </aside>
@@ -56,7 +57,30 @@
       <section id="presentation-page" class="page hidden">
         <div class="section-heading"><div><h3>Presentation preview</h3><p>Choose a song or Bible verses to preview them as slides.</p></div></div>
         <div class="slide-preview"><p class="eyebrow light">CHURCH MEDIA</p><div id="slide-text">Select a song from the library to begin.</div><div class="slide-controls"><button id="prev-slide">← Previous</button><span id="slide-number">0 / 0</span><button id="next-slide">Next →</button></div></div>
+        <div class="output-actions"><button class="primary" id="open-projector">Open Projector Screen</button><button class="secondary" id="open-obs">Open OBS Output</button></div>
+        <p class="bible-footnote">Open OBS Output in a browser window and add that window/browser page as a Browser Source in OBS. Keep this control page open to change slides.</p>
         <button class="secondary" id="back-library">Back</button>
+      </section>
+      <section id="settings-page" class="page hidden">
+        <div class="info-card settings-card">
+          <p class="eyebrow">PRESENTATION CUSTOMIZATION</p><h3>Screen settings</h3>
+          <div class="settings-grid">
+            <label>Lyrics / full-screen Bible font size <output id="main-font-value">34 px</output><input id="main-font" type="range" min="20" max="64" value="34"></label>
+            <label>Bible reference font size <output id="ref-font-value">16 px</output><input id="ref-font" type="range" min="10" max="32" value="16"></label>
+            <label>Bible reference colour<input id="ref-color" type="color" value="#ffffff"></label>
+            <label>Bible reference position<select id="ref-position"><option value="top-center">Top center</option><option value="top-left">Top left</option><option value="top-right">Top right</option><option value="center">Center</option><option value="bottom-center">Bottom center</option></select></label>
+          </div>
+          <div class="divider-line"></div>
+          <p class="eyebrow">OBS BIBLE LOWER THIRD</p>
+          <div class="settings-grid">
+            <label>Verse font size <output id="obs-font-value">22 px</output><input id="obs-font" type="range" min="14" max="42" value="22"></label>
+            <label>Background style<select id="obs-bg"><option value="solid">Solid dark</option><option value="transparent">Transparent</option><option value="soft">Soft dark</option></select></label>
+            <label>Background colour<input id="obs-color" type="color" value="#111827"></label>
+            <label>Box position<select id="obs-position"><option value="bottom-left">Bottom left</option><option value="bottom-center">Bottom center</option><option value="bottom-right">Bottom right</option><option value="top-left">Top left</option><option value="top-center">Top center</option><option value="top-right">Top right</option></select></label>
+          </div>
+          <p class="bible-footnote">The OBS verse box automatically grows to fit the verse. You can also drag it inside the OBS output window. Settings are saved on this device.</p>
+          <button class="primary" id="reset-settings">Reset settings</button>
+        </div>
       </section>
       <section id="about-page" class="page hidden"><div class="info-card"><h3>Welcome to Church Media</h3><p>This is an early local prototype. Songs are stored in this browser on this device. The Bible Manager includes sample KJV passages only; full Bible texts, accounts, cloud sharing, multi-screen control and OBS integration are still under development.</p><p><b>Copyright reminder:</b> Only add lyrics you wrote, are allowed to share, or have permission/licensing to publish.</p></div></section>
       <footer>Church Media · Early prototype · Built for Telugu churches</footer>
@@ -73,6 +97,6 @@
       <div class="dialog-actions"><button class="secondary" value="cancel">Cancel</button><button class="primary" id="save-song" value="default">Save song</button></div>
     </form>
   </dialog>
-  <script src="app.js?v=4"></script>
+  <script src="app.js?v=5"></script>
 </body>
 </html>
